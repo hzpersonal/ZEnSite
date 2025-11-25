@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ZenSite Pro — Fix Final</title>
+<style>
+  :root{
+    --bg:#04040a; --accent:#00f2ef; --accent2:#8a3ef0; --muted:rgba(234,246,255,0.75);
+    --nav-h:72px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:#eaf6ff;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  /* NAVBAR */
+  #navbar{position:fixed;top:0;left:0;width:100%;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:12px 28px;z-index:120;background:linear-gradient(180deg,rgba(0,0,0,0.45),rgba(0,0,0,0.22));backdrop-filter:blur(6px);border-bottom:1px solid rgba(0,255,255,0.06)}
+  #navbar .brand{display:flex;align-items:center;gap:14px}
+  #navbar .brand .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:grid;place-items:center;font-weight:900;color:#021}
+  #navbar .menu a{margin-left:16px;color:var(--muted);font-weight:600;cursor:pointer}
+  #navbar .actions{display:flex;gap:12px;align-items:center}
+  #navbar .mode{background:var(--accent);color:#021;padding:8px 12px;border-radius:10px;border:none;cursor:pointer}
+
+  /* PAGE BASE (leave space for navbar) */
+  section{min-height:calc(100vh - var(--nav-h));padding:calc(var(--nav-h) + 32px) 24px 72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;transition:opacity .45s,transform .45s}
+  .hidden{display:none;opacity:0;transform:translateX(8%)}
+  .visible{display:flex;opacity:1;transform:translateX(0)}
+
+  /* BACKGROUND VIDEO */
+  .bg{position:fixed;inset:0;object-fit:cover;z-index:-10;filter:brightness(.28) saturate(1.1)}
+
+  /* LOADER */
+  #loader{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:9999}
+  .spinner{width:72px;height:72px;border-radius:50%;border:8px solid rgba(255,255,255,0.06);border-top-color:var(--accent);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* HERO */
+  .hero-wrap{max-width:1200px;width:100%;text-align:center;margin-top:28px}
+  .hero-title{font-size:56px;font-weight:900;letter-spacing:-1px;margin-bottom:6px;text-shadow:0 18px 40px rgba(0,0,0,0.6)}
+  .hero-sub{color:var(--muted);font-size:18px;margin-bottom:10px}
+  /* continue button placed at bottom of hero area */
+  .hero-bottom{margin-top:40vh;display:flex;justify-content:center;width:100%}
+  .cta{padding:16px 36px;border-radius:14px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#021;font-weight:900;border:none;cursor:pointer;box-shadow:0 24px 80px rgba(138,62,240,0.12);font-size:18px}
+
+  /* PLANS */
+  .plans-grid{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .plan-card{width:320px;padding:20px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid rgba(0,255,255,0.06);box-shadow:0 20px 70px rgba(0,0,0,0.6);transition:transform .35s}
+  .plan-card:hover{transform:translateY(-10px)}
+  .plan-title{font-size:20px;color:var(--accent);margin-bottom:6px}
+  .plan-price{font-size:28px;font-weight:900;margin-bottom:10px}
+
+  /* BUY / AFTER */
+  .actions-row{display:flex;gap:10px;justify-content:center;margin-top:12px}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+
+  /* CONFIRM BOX */
+  #confirmBox{display:none;margin-top:20px;padding:14px;border-radius:12px;width:100%;max-width:760px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.03)}
+  .field{display:flex;flex-direction:column;margin-bottom:8px}
+  .field input, .field textarea{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+
+  /* REVIEWS */
+  .reviews-wrap{width:100%;max-width:1100px;overflow:hidden;margin-top:16px}
+  .reviews-track{display:flex;gap:16px;transition:transform .6s ease}
+  .review-card{min-width:300px;padding:18px;border-radius:12px;background:rgba(255,255,255,0.02);box-shadow:0 20px 80px rgba(0,0,0,0.6)}
+
+  /* REFERIDOS */
+  .ref-box{display:flex;gap:12px;align-items:center;margin-top:10px}
+  #refCode{font-size:22px;font-weight:900;color:var(--accent);background:rgba(255,255,255,0.02);padding:8px 12px;border-radius:8px;white-space:nowrap}
+
+  /* FOOTER */
+  footer{position:relative;margin-top:40px;color:rgba(234,246,255,0.5);text-align:center;padding-bottom:40px}
+
+  /* responsive */
+  @media(max-width:880px){
+    .hero-title{font-size:32px}
+    .hero-bottom{margin-top:40px}
+    .plan-card{width:92%}
+    #navbar .menu{display:none}
+    section{padding:calc(var(--nav-h) + 18px) 16px 80px}
+  }
+</style>
+</head>
+<body>
+
+<!-- background video (hands using laptop) -->
+<video class="bg" autoplay muted loop playsinline>
+  <source src="https://assets.mixkit.co/videos/preview/mixkit-hands-typing-on-a-laptop-4362-large.mp4" type="video/mp4">
+</video>
+
+<!-- navbar -->
+<div id="navbar">
+  <div class="brand">
+    <div class="logo">Z</div>
+    <div style="display:flex;flex-direction:column">
+      <div style="font-weight:900;color:var(--accent)">ZenSite Pro</div>
+      <div style="font-size:12px;color:var(--muted)">We build. You grow.</div>
+    </div>
+  </div>
+
+  <div class="menu">
+    <a onclick="showSection('home')">Inicio</a>
+    <a onclick="showSection('plans')">Planes</a>
+    <a onclick="showSection('reviews')">Reseñas</a>
+    <a onclick="showSection('referidos')">Referidos</a>
+  </div>
+
+  <div class="actions">
+    <button class="mode" onclick="toggleTheme()">Modo</button>
+  </div>
+</div>
+
+<!-- loader -->
+<div id="loader"><div class="spinner"></div></div>
+
+<!-- HOME -->
+<section id="home" class="visible">
+  <div class="hero-wrap">
+    <div class="hero-title">ZenSite Pro</div>
+    <div class="hero-sub">Diseños neón, 3D y tiendas que convierten</div>
+
+    <!-- typewriter / subtitle (static improved) -->
+    <div style="margin-top:18px;color:var(--muted)">Creamos sitios con estética futurista, pensados para vender.</div>
+
+    <!-- Continue at bottom of hero -->
+    <div class="hero-bottom">
+      <button class="cta" onclick="showSection('plans')">CONTINUAR</button>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section id="plans" class="hidden">
+  <div style="max-width:1200px;width:100%;text-align:center">
+    <h2 style="font-size:28px;color:var(--accent);margin-bottom:6px">Planes Disponibles</h2>
+    <div style="color:var(--muted);margin-bottom:18px">Elige el plan y usa el flujo “Después de pagar” para confirmar y enviarnos la info por WhatsApp.</div>
+
+    <div class="plans-grid">
+      <div class="plan-card">
+        <div class="plan-title">ZenHome Page</div>
+        <div class="plan-price">$160</div>
+        <div style="color:var(--muted)">One-page premium, optimización móvil, formulario, animaciones y entrega rápida (48-72h).</div>
+        <div class="actions-row">
+          <a href="https://buy.stripe.com/fZufZa1Dk3z50OF6DOfUQ04" target="_blank" class="cta">Pagar</a>
+          <button class="btn-ghost" onclick="openConfirm('ZenHome',160)">Después de pagar</button>
+        </div>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-title">ZenWeb +</div>
+        <div class="plan-price">$270</div>
+        <div style="color:var(--muted)">Sitio multi-sección (hasta 5 páginas), blog/portfolio, animaciones avanzadas y SEO on-page.</div>
+        <div class="actions-row">
+          <a href="https://buy.stripe.com/7sY7sE5TAedJ9lb9Q0fUQ05" target="_blank" class="cta">Pagar</a>
+          <button class="btn-ghost" onclick="openConfirm('ZenWeb+',270)">Después de pagar</button>
+        </div>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-title">ZenStore</div>
+        <div class="plan-price">$420</div>
+        <div style="color:var(--muted)">Tienda online completa: catálogo, carrito, checkout, panel de gestión y soporte e-commerce.</div>
+        <div class="actions-row">
+          <a href="https://buy.stripe.com/14A8wI2Ho8Tp40Rd2cfUQ06" target="_blank" class="cta">Pagar</a>
+          <button class="btn-ghost" onclick="openConfirm('ZenStore',420)">Después de pagar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- confirm box (hidden) -->
+    <div id="confirmBox">
+      <h3 style="margin-bottom:8px">Confirmación de Pago</h3>
+      <div class="field"><label>Plan</label><input id="confirmPlan" readonly></div>
+      <div class="field"><label>ID transacción (opcional)</label><input id="confirmTxn" placeholder="p. ej. pi_1JXXXX"/></div>
+      <div class="field"><label>Nombre o Empresa</label><input id="confirmBuyer" placeholder="Mi empresa"/></div>
+      <div class="field"><label>Código referido (opcional)</label><input id="confirmRef" placeholder="REF-XXXX"/></div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+        <button class="cta" onclick="confirmPayment()">Generar código y abrir WhatsApp</button>
+        <button class="btn-ghost" onclick="closeConfirm()">Cancelar</button>
+      </div>
+      <div id="confirmMsg" style="margin-top:10px;color:var(--muted)"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews" class="hidden">
+  <div style="max-width:1100px;width:100%">
+    <h2 style="font-size:28px;color:var(--accent);text-align:center">Reseñas Reales</h2>
+    <div class="reviews-wrap">
+      <div class="reviews-track" id="reviewsTrack">
+        <div class="review-card">“Me hicieron la web en 48 horas, brutal.” — Ana Álvarez</div>
+        <div class="review-card">“Ventas subieron 30% en la primera semana.” — Carlos R.</div>
+        <div class="review-card">“Diseño premium y atención por WhatsApp.” — Marta L.</div>
+        <div class="review-card">“Tienda lista y eficiente, recomendado.” — Jorge M.</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
+      <button class="cta" onclick="showSection('plans')">Volver a planes</button>
+    </div>
+  </div>
+</section>
+
+<!-- REFERIDOS -->
+<section id="referidos" class="hidden">
+  <div style="max-width:900px;width:100%;text-align:center">
+    <h2 style="font-size:28px;color:var(--accent)">Programa de Referidos</h2>
+    <p style="color:var(--muted);margin-top:10px">Comparte tu código y gana recompensas por cada venta.</p>
+    <div class="ref-box">
+      <div id="refCode">ZEN-2025-XXXX</div>
+      <button class="btn-ghost" onclick="copyRef()">Copiar código</button>
+    </div>
+    <div style="margin-top:18px">
+      <button class="cta" onclick="showSection('home')">Volver al inicio</button>
+    </div>
+  </div>
+</section>
+
+<footer>© 2025 ZenCredit — Todos los derechos reservados</footer>
+
+<script>
+/* Basic init */
+document.addEventListener('DOMContentLoaded', ()=> {
+  // hide loader
+  setTimeout(()=>{ const l=document.getElementById('loader'); if(l){ l.style.opacity=0; setTimeout(()=>l.remove(),500);} },700);
+
+  // set initial sections
+  showSection('home');
+
+  // reviews small auto-scroll (horizontal)
+  const track = document.getElementById('reviewsTrack');
+  let rIdx=0;
+  setInterval(()=>{ rIdx=(rIdx+1)%track.children.length; const w=track.children[0].offsetWidth + 16; track.style.transform = `translateX(-${rIdx * w}px)`; }, 3300);
+
+  // set refer code unique-ish
+  const code = localStorage.getItem('zen_ref') || ('ZEN-2025-'+Math.floor(Math.random()*9000+1000));
+  document.getElementById('refCode').innerText = code;
+  localStorage.setItem('zen_ref', code);
+});
+
+/* theme toggle */
+function toggleTheme(){
+  if(document.documentElement.style.filter) { document.documentElement.style.filter=''; return; }
+  document.documentElement.style.filter = 'brightness(1.05)';
+}
+
+/* section controls */
+function showSection(id){
+  document.querySelectorAll('section').forEach(s=>{ s.classList.remove('visible'); s.classList.add('hidden'); s.style.display='none'; s.style.opacity='0'; });
+  const t = document.getElementById(id);
+  if(!t) return;
+  t.style.display = 'flex';
+  setTimeout(()=>{ t.classList.remove('hidden'); t.classList.add('visible'); t.style.opacity='1'; }, 25);
+}
+
+/* confirm flow */
+function openConfirm(plan, price){
+  document.getElementById('confirmBox').style.display = 'block';
+  document.getElementById('confirmPlan').value = `${plan} — $${price}`;
+  document.getElementById('confirmMsg').innerText = '';
+  // scroll confirm into view
+  document.getElementById('confirmBox').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function closeConfirm(){ document.getElementById('confirmBox').style.display='none'; }
+
+/* generate code and open WhatsApp */
+function genRef(){ const al='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s='REF-'; for(let i=0;i<8;i++) s+=al[Math.floor(Math.random()*al.length)]; return s; }
+
+function confirmPayment(){
+  const plan = document.getElementById('confirmPlan').value || '—';
+  const txn  = document.getElementById('confirmTxn').value.trim() || '—';
+  const buyer= document.getElementById('confirmBuyer').value.trim() || '—';
+  const used = document.getElementById('confirmRef').value.trim() || '—';
+  const ref  = genRef();
+  // save locally
+  const sales = JSON.parse(localStorage.getItem('zensales')||'[]');
+  sales.push({id:Date.now(), ref, plan, txn, buyer, used, date:new Date().toISOString()});
+  localStorage.setItem('zensales', JSON.stringify(sales));
+  // open WhatsApp (your number)
+  const msg = encodeURIComponent(`Hola, he pagado el plan: ${plan}\nTransacción: ${txn}\nRef: ${ref}\nNombre/Empresa: ${buyer}\nCódigo referido: ${used}`);
+  window.open(`https://wa.me/15027942412?text=${msg}`, '_blank');
+  document.getElementById('confirmMsg').innerText = `Código generado: ${ref} — Se abrió WhatsApp.`;
+  // close after a bit
+  setTimeout(()=>{ closeConfirm(); }, 1200);
+}
+
+/* copy refer code */
+function copyRef(){
+  const code = document.getElementById('refCode').innerText;
+  navigator.clipboard.writeText(code).then(()=> alert('Código copiado: '+code)).catch(()=> alert('No se pudo copiar.'));
+}
+</script>
+</body>
+</html>
